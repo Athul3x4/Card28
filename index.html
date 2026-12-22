@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>28 card game</title>
+<meta name="theme-color" content="#14264a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="score" aria-live="polite">
+    <span>Your team <b id="score0">0</b></span>
+    <span>Opponents <b id="score1">0</b></span>
+    <small id="target"></small>
+  </div>
+  <button id="menuBtn" class="quiet">Rules and settings</button>
+</header>
+
+<main>
+  <div id="table">
+    <div class="seat" id="seat2"></div>
+    <div class="seat" id="seat3"></div>
+    <div class="seat" id="seat1"></div>
+    <div id="centre"></div>
+    <div id="contract"></div>
+  </div>
+  <p id="status" role="status"></p>
+  <div id="actions"></div>
+  <div id="hand" aria-label="Your cards"></div>
+  <div class="you" id="seat0"></div>
+</main>
+
+<dialog id="menu">
+  <h2>Settings</h2>
+  <p>Match is played to
+    <label><input type="radio" name="target" value="6"> 6 game points</label>
+    <label><input type="radio" name="target" value="7"> 7 (final)</label>
+  </p>
+  <button id="newMatch">Start a new match</button>
+
+  <h2>Rules in this app</h2>
+  <h3>Cards</h3>
+  <p>32 cards. High to low: J, 9, A, 10, K, Q, 8, 7. J is worth 3 points, 9 is 2, A and 10 are 1. Total 28. Play goes anticlockwise.</p>
+  <h3>Bidding</h3>
+  <p>Four cards each, one call each. The player after the dealer must open with at least 14. To outbid your own partner you need at least 20. The winner places a trump card face down.</p>
+  <p>Four more cards are dealt. There is one more call each: 24 or higher, or Thani.</p>
+  <h3>Thani</h3>
+  <p>No trump. The bidder leads and must win all eight tricks alone, without their partner taking any.</p>
+  <h3>Playing</h3>
+  <p>Follow suit if you can. If you cannot, you may throw any card or show the trump. After asking to see it you must play a trump if you have one. Trumps only beat other suits once shown.</p>
+  <p>Before the trump is shown, the bidder cannot lead the trump suit unless holding nothing else, and cannot trump without showing it.</p>
+  <h3>Game points</h3>
+  <p>Bid 14 to 19: win 1, or the opponents get 2. Bid 20 to 28: win 2, or the opponents get 3. Thani: win 3, or the opponents get 4.</p>
+  <h3>Redeal</h3>
+  <p>If the opening player holds no point cards (their choice), if anyone holds all four Jacks, or if the bidding team holds all eight trumps.</p>
+  <p>GOD/COD and Maru challenges are not in this version yet.</p>
+  <form method="dialog"><button>Back to the table</button></form>
+</dialog>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
