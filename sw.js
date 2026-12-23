@@ -1,9 +1,8 @@
 // Network first, so a new version shows up on the next visit; the cache covers offline play.
-const CACHE = 'card28-v2';
+const CACHE = 'card28-v3';
 const FILES = ['./', 'index.html', 'style.css', 'shop.css', 'js/app.js', 'js/lang.js', 'js/shop.js', 'js/engine.js', 'js/ai.js',
   'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png',
-  'fonts/manjari-malayalam-400-normal.woff2', 'fonts/manjari-malayalam-700-normal.woff2', 'fonts/manjari-latin-400-normal.woff2',
-  'fonts/manjari-latin-700-normal.woff2', 'fonts/baloo-chettan-2-malayalam-700-normal.woff2', 'fonts/baloo-chettan-2-latin-700-normal.woff2'];
+  'fonts/anek-malayalam-malayalam-wght-normal.woff2', 'fonts/anek-malayalam-latin-wght-normal.woff2'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));

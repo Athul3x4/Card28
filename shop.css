@@ -1,11 +1,9 @@
 /* Malayalam version: a toddy shop table. Everything is scoped to html[lang=ml] so the English table is untouched. */
-@font-face { font-family: Manjari; font-weight: 400; src: url(fonts/manjari-malayalam-400-normal.woff2) format('woff2'); unicode-range: U+0D00-0D7F, U+200C-200D, U+25CC; font-display: swap; }
-@font-face { font-family: Manjari; font-weight: 700; src: url(fonts/manjari-malayalam-700-normal.woff2) format('woff2'); unicode-range: U+0D00-0D7F, U+200C-200D, U+25CC; font-display: swap; }
-@font-face { font-family: Manjari; font-weight: 400; src: url(fonts/manjari-latin-400-normal.woff2) format('woff2'); unicode-range: U+0000-00FF, U+2010-2026; font-display: swap; }
-@font-face { font-family: Manjari; font-weight: 700; src: url(fonts/manjari-latin-700-normal.woff2) format('woff2'); unicode-range: U+0000-00FF, U+2010-2026; font-display: swap; }
-@font-face { font-family: 'Baloo Chettan 2'; font-weight: 700; src: url(fonts/baloo-chettan-2-malayalam-700-normal.woff2) format('woff2'); unicode-range: U+0D00-0D7F, U+200C-200D, U+25CC; font-display: swap; }
-@font-face { font-family: 'Baloo Chettan 2'; font-weight: 700; src: url(fonts/baloo-chettan-2-latin-700-normal.woff2) format('woff2'); unicode-range: U+0000-00FF, U+2010-2026; font-display: swap; }
+/* Check any new font with lang=ml set: some (Baloo Chettan 2) split joined letters such as ട്ട only then. */
+@font-face { font-family: 'Anek Malayalam'; font-weight: 100 800; src: url(fonts/anek-malayalam-malayalam-wght-normal.woff2) format('woff2'); unicode-range: U+0D00-0D7F, U+200C-200D, U+25CC; font-display: swap; }
+@font-face { font-family: 'Anek Malayalam'; font-weight: 100 800; src: url(fonts/anek-malayalam-latin-wght-normal.woff2) format('woff2'); unicode-range: U+0000-00FF, U+2010-2026, U+2212; font-display: swap; }
 
+#langBtn:lang(ml) { font-family: 'Anek Malayalam', sans-serif; }
 html:not([lang=ml]) .ml-only, html[lang=ml] .en-only { display: none; }
 .tools { display: flex; gap: 6px; }
 html:not([lang=ml]) .tools button { font-size: .85rem; line-height: 1.3; padding: 6px 10px; }
@@ -14,24 +12,26 @@ html:not([lang=ml]) #menuBtn { max-width: 9em; }
 html[lang=ml] {
   --board: #171614; --paint: #f7f3e4; --yellow: #f5c22e; --sign-red: #cf3a26;
   --wall: #3d8583; --wood: #6b3f22; --wood-dark: #44260f; --kasavu: var(--yellow);
-  --sign: 'Baloo Chettan 2', Manjari, sans-serif;
+  --sign: 'Anek Malayalam', 'Noto Sans Malayalam', sans-serif;
   background: var(--wood-dark);
 
   & body {
     background: linear-gradient(#7d4a28, var(--wood-dark)) no-repeat; background-size: 100% 100%;
-    color: var(--paint); font: 16px/1.5 Manjari, 'Noto Sans Malayalam', sans-serif;
+    color: var(--paint); font: 500 17px/1.5 var(--sign);
   }
   & main { padding: 0; }
 
   /* the painted board outside every shop */
   & header { max-width: none; background: var(--board); border-bottom: 4px solid var(--sign-red); padding: 6px max(12px, calc(50% - 298px)); }
   & .sign { display: flex; align-items: center; gap: 8px; font-family: var(--sign); font-weight: 700; }
-  & .sign b { font-size: 2.35rem; line-height: 1.15; color: var(--paint); text-shadow: 2px 2px 0 var(--sign-red); }
+  & .sign b { font-size: 2.3rem; font-weight: 800; line-height: 1.2; color: var(--paint); text-shadow: 2px 2px 0 var(--sign-red); }
   & .sign span { white-space: nowrap; color: var(--yellow); font-size: .95rem; line-height: 1.2; }
   & .score { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } /* shown on the slate instead */
 
   & button { font-family: var(--sign); font-weight: 700; border-radius: 4px; line-height: 1.2; }
-  & button.card { font-family: Georgia, serif; line-height: 1; border-radius: 6px; }
+  & .card { font-family: var(--sign); font-weight: 700; line-height: 1; }
+  & button.card { border-radius: 6px; }
+  & .card .corner { font-size: 33cqw; }
   & button.quiet { background: var(--board); border: 2px solid var(--yellow); color: var(--paint); }
   & header button.quiet { border-color: #6d685c; padding: 6px 11px; }
   & #actions > button:not(.quiet) { background: var(--yellow); box-shadow: 0 3px 0 #9a6f08; }
@@ -48,7 +48,7 @@ html[lang=ml] {
   & .lamp { left: 31%; top: 0; width: min(8cqw, 6cqh); }
   & .slate {
     left: 2.5%; top: 8%; width: min(23cqw, 23cqh); padding: 3px 4px 1px; text-align: center; display: grid; grid-template: auto auto auto / 1fr 1fr; column-gap: 4px;
-    background: #20302b; border: 3px solid #8b5a2f; border-radius: 3px; line-height: 1.2; font-size: clamp(10px, 2.9cqw, 15px);
+    background: #20302b; border: 3px solid #8b5a2f; border-radius: 3px; line-height: 1.2; font-size: clamp(11px, 3.1cqw, 16px);
     & b { font: 700 1.9em/1.1 var(--sign); grid-row: 2; }
     & span { grid-row: 1; } & small { grid-area: 3 / 1 / 4 / 3; font-size: .9em; color: #cfd8c9; }
   }
@@ -83,7 +83,7 @@ html[lang=ml] {
   & #seat3 { left: 6px; top: 52%; }
   & #seat1 { right: 6px; top: 52%; }
   & .seat { display: flex; flex-direction: column; align-items: center; }
-  & .name { padding: 1px 7px; background: var(--board); border-radius: 3px; font: 700 .86rem/1.45 var(--sign); white-space: nowrap; }
+  & .name { padding: 1px 7px; background: var(--board); border-radius: 3px; font: 700 .92rem/1.45 var(--sign); white-space: nowrap; }
   & .name small { margin-left: 6px; font-size: .9em; color: #cfc6ae; }
   & .seat .name small { display: block; margin: 0; line-height: 1.1; padding-bottom: 2px; }
   & #seat2 .name small { display: inline; margin-left: 6px; }
@@ -102,19 +102,19 @@ html[lang=ml] {
   & #centre .card { box-shadow: 0 3px 6px rgb(30 12 2 / .5); }
   & #centre .p0 { rotate: 2deg; } & #centre .p1 { rotate: -5deg; } & #centre .p2 { rotate: -2deg; } & #centre .p3 { rotate: 6deg; }
   & #centre .new { animation: slam .2s cubic-bezier(.3, 0, .7, 1); }
-  & #contract { left: 8px; bottom: 8px; line-height: 1.35; font-weight: 700; text-shadow: 0 1px 2px #2a1206, 0 0 4px #2a1206; white-space: nowrap; font-size: .8rem; flex-direction: column; align-items: flex-start; gap: 4px; }
+  & #contract { left: 8px; bottom: 8px; line-height: 1.35; font-weight: 700; text-shadow: 0 1px 2px #2a1206, 0 0 4px #2a1206; white-space: nowrap; font-size: .86rem; flex-direction: column; align-items: flex-start; gap: 4px; }
 
   & #contract .card { text-shadow: none; }
 
   & #bubble {
     position: absolute; z-index: 5; visibility: hidden; width: max-content; max-width: min(56cqw, 250px); padding: 6px 11px 4px;
-    background: #fffdf4; color: var(--board); border: 2px solid var(--board); border-radius: 14px; font-weight: 700; line-height: 1.35;
+    background: #fffdf4; color: var(--board); border: 2px solid var(--board); border-radius: 14px; font-weight: 600; line-height: 1.35;
   }
   & #bubble.show { visibility: visible; animation: pop .16s ease-out; }
   & #bubble::after { content: ''; position: absolute; width: 11px; height: 11px; background: inherit; border: solid var(--board); border-width: 0 2px 2px 0; rotate: 45deg; bottom: -7.5px; }
   & #bubble.b3 { left: 6px; bottom: calc(47% + var(--fw) * 1.1); } & #bubble.b3::after { left: 34px; }
   & #bubble.b1 { right: 6px; bottom: calc(47% + var(--fw) * 1.1); } & #bubble.b1::after { right: 34px; }
-  & #bubble.b2 { left: calc(50% + var(--fw) * .42); top: 9%; max-width: calc(48cqw - var(--fw) * .42); }
+  & #bubble.b2 { left: calc(50% + var(--fw) * .42); top: 9%; max-width: calc(49cqw - var(--fw) * .42); padding-inline: 9px; font-size: .95rem; }
   & #bubble.b2::after { left: -7.5px; bottom: 12px; rotate: 135deg; }
 
   & #status { margin: 0; padding: 6px 12px 2px; min-height: 3.4em; text-wrap: balance; line-height: 1.4; display: grid; place-items: center; }
@@ -135,13 +135,13 @@ html[lang=ml] {
     & #centre .card { --cw: 46px; }
     & #centre { --cw: 46px; top: 72%; }
     & .glass, & .lamp { display: none; }
-    & #contract { font-size: .72rem; left: 5px; bottom: 4px; gap: 2px; line-height: 1.3; }
+    & #contract { white-space: normal; max-width: 29%; font-size: .74rem; left: 5px; bottom: 4px; gap: 2px; line-height: 1.3; }
     & #contract .card { --cw: 24px; }
     & .slate { left: 1.5%; top: 6%; }
     & .f3, & .f1 { bottom: 45%; }
     & #seat1, & #seat3 { top: 50%; }
     & #seat2 { top: 33%; }
-    & .name { font-size: .76rem; padding: 0 5px; }
+    & .name { font-size: .8rem; padding: 0 5px; }
     & .backs i { width: 15px; height: 22px; }
     & .pot { bottom: 20%; }
   }
@@ -150,4 +150,4 @@ html[lang=ml] {
 @keyframes pop { from { scale: .8; opacity: 0; } }
 @keyframes talk { from { transform: scaleY(.35); } }
 @keyframes swing { from { rotate: -9deg; } to { rotate: 9deg; } }
-@media (max-height: 700px) { html[lang=ml] #table { min-height: 290px; } html[lang=ml] #hand { padding-top: 12px; } html[lang=ml] #status { min-height: 2.9em; font-size: .92rem; } html[lang=ml] .you { padding-bottom: 3px; } }
+@media (max-height: 700px) { html[lang=ml] #table { min-height: 290px; } html[lang=ml] #hand { padding-top: 12px; } html[lang=ml] #status { min-height: 2.9em; font-size: 1rem; } html[lang=ml] .you { padding-bottom: 3px; } }

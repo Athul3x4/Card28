@@ -9,7 +9,7 @@ The Kerala card game 28 as an installable web app. You and a computer partner pl
 
 A side that misses its bid or loses the match wears kunukku until it next wins a hand. This is for fun and does not change the score.
 
-All wording, including what the friends say, is in `js/lang.js`. The drawings, talk and sounds are in `js/shop.js`, and the look is in `shop.css`. The fonts, Manjari and Baloo Chettan 2, are under the SIL Open Font License (see `fonts/`).
+All wording, including what the friends say, is in `js/lang.js`. The drawings, talk and sounds are in `js/shop.js`, and the look is in `shop.css`. The font, Anek Malayalam, is under the SIL Open Font License (see `fonts/`).
 
 ## Publish with GitHub Pages
 
