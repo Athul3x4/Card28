@@ -1,0 +1,153 @@
+/* Malayalam version: a toddy shop table. Everything is scoped to html[lang=ml] so the English table is untouched. */
+@font-face { font-family: Manjari; font-weight: 400; src: url(fonts/manjari-malayalam-400-normal.woff2) format('woff2'); unicode-range: U+0D00-0D7F, U+200C-200D, U+25CC; font-display: swap; }
+@font-face { font-family: Manjari; font-weight: 700; src: url(fonts/manjari-malayalam-700-normal.woff2) format('woff2'); unicode-range: U+0D00-0D7F, U+200C-200D, U+25CC; font-display: swap; }
+@font-face { font-family: Manjari; font-weight: 400; src: url(fonts/manjari-latin-400-normal.woff2) format('woff2'); unicode-range: U+0000-00FF, U+2010-2026; font-display: swap; }
+@font-face { font-family: Manjari; font-weight: 700; src: url(fonts/manjari-latin-700-normal.woff2) format('woff2'); unicode-range: U+0000-00FF, U+2010-2026; font-display: swap; }
+@font-face { font-family: 'Baloo Chettan 2'; font-weight: 700; src: url(fonts/baloo-chettan-2-malayalam-700-normal.woff2) format('woff2'); unicode-range: U+0D00-0D7F, U+200C-200D, U+25CC; font-display: swap; }
+@font-face { font-family: 'Baloo Chettan 2'; font-weight: 700; src: url(fonts/baloo-chettan-2-latin-700-normal.woff2) format('woff2'); unicode-range: U+0000-00FF, U+2010-2026; font-display: swap; }
+
+html:not([lang=ml]) .ml-only, html[lang=ml] .en-only { display: none; }
+.tools { display: flex; gap: 6px; }
+html:not([lang=ml]) .tools button { font-size: .85rem; line-height: 1.3; padding: 6px 10px; }
+html:not([lang=ml]) #menuBtn { max-width: 9em; }
+
+html[lang=ml] {
+  --board: #171614; --paint: #f7f3e4; --yellow: #f5c22e; --sign-red: #cf3a26;
+  --wall: #3d8583; --wood: #6b3f22; --wood-dark: #44260f; --kasavu: var(--yellow);
+  --sign: 'Baloo Chettan 2', Manjari, sans-serif;
+  background: var(--wood-dark);
+
+  & body {
+    background: linear-gradient(#7d4a28, var(--wood-dark)) no-repeat; background-size: 100% 100%;
+    color: var(--paint); font: 16px/1.5 Manjari, 'Noto Sans Malayalam', sans-serif;
+  }
+  & main { padding: 0; }
+
+  /* the painted board outside every shop */
+  & header { max-width: none; background: var(--board); border-bottom: 4px solid var(--sign-red); padding: 6px max(12px, calc(50% - 298px)); }
+  & .sign { display: flex; align-items: center; gap: 8px; font-family: var(--sign); font-weight: 700; }
+  & .sign b { font-size: 2.35rem; line-height: 1.15; color: var(--paint); text-shadow: 2px 2px 0 var(--sign-red); }
+  & .sign span { white-space: nowrap; color: var(--yellow); font-size: .95rem; line-height: 1.2; }
+  & .score { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } /* shown on the slate instead */
+
+  & button { font-family: var(--sign); font-weight: 700; border-radius: 4px; line-height: 1.2; }
+  & button.card { font-family: Georgia, serif; line-height: 1; border-radius: 6px; }
+  & button.quiet { background: var(--board); border: 2px solid var(--yellow); color: var(--paint); }
+  & header button.quiet { border-color: #6d685c; padding: 6px 11px; }
+  & #actions > button:not(.quiet) { background: var(--yellow); box-shadow: 0 3px 0 #9a6f08; }
+  & #actions > button:not(.quiet):active { translate: 0 2px; box-shadow: 0 1px 0 #9a6f08; }
+
+  /* room */
+  & #table { border: 0; border-radius: 0; box-shadow: none; background: var(--wall); overflow: hidden; container-type: size; --fw: min(29cqw, 27cqh); }
+  & #scene, & #scene > * { position: absolute; }
+  & #scene { inset: 0; }
+  & .wall { inset: 0 0 40%; background: radial-gradient(circle at 50% 24%, #a8c79a 0, #5d9c8d 26%, transparent 62%), linear-gradient(#24595c, var(--wall)); }
+  & .thatch { top: 0; left: 0; width: 100%; height: min(34px, 7cqh); }
+  & .planks { left: 0; bottom: 0; width: 100%; height: 66%; }
+  & .window { right: 2.5%; top: 8%; width: min(23cqw, 19cqh); }
+  & .lamp { left: 31%; top: 0; width: min(8cqw, 6cqh); }
+  & .slate {
+    left: 2.5%; top: 8%; width: min(23cqw, 23cqh); padding: 3px 4px 1px; text-align: center; display: grid; grid-template: auto auto auto / 1fr 1fr; column-gap: 4px;
+    background: #20302b; border: 3px solid #8b5a2f; border-radius: 3px; line-height: 1.2; font-size: clamp(10px, 2.9cqw, 15px);
+    & b { font: 700 1.9em/1.1 var(--sign); grid-row: 2; }
+    & span { grid-row: 1; } & small { grid-area: 3 / 1 / 4 / 3; font-size: .9em; color: #cfd8c9; }
+  }
+
+  /* friends sit behind the table edge */
+  & .friend { width: var(--fw); }
+  & .friend svg { display: block; width: 100%; overflow: visible; }
+  & .f2 { left: calc(50% - var(--fw) / 2); bottom: 63%; }
+  & .f3 { left: max(-2px, 13% - var(--fw) / 2); bottom: 47%; rotate: 4deg; }
+  & .f1 { right: max(-2px, 13% - var(--fw) / 2); bottom: 47%; rotate: -4deg; }
+
+  & .m, & .shut, & .kunukku { display: none; }
+  & .friend[data-mood=calm] .calm, & .friend[data-mood=think] .calm, & .friend[data-mood=happy] .happy, & .friend[data-mood=sad] .sad { display: inline; }
+  & .friend[data-mood=happy] .shut { display: inline; }
+  & .friend[data-mood=happy] .eyes { display: none; }
+  & .friend.talking .m { display: none; }
+  & .friend.talking .talk { display: inline; animation: talk .22s steps(2) infinite alternate; transform-origin: 60px 84px; }
+  & .friend[data-mood=think] .pupils { translate: 0 1.8px; }
+  & .friend[data-mood=sad] .bl { rotate: -14deg; transform-origin: 48px 48px; }
+  & .friend[data-mood=sad] .br { rotate: 14deg; transform-origin: 72px 48px; }
+  & .wears .kunukku { display: inline; transform-box: fill-box; transform-origin: 50% 0; animation: swing 1.6s ease-in-out infinite alternate; }
+
+  /* things on the table */
+  & .glass { width: min(6.5cqw, 5cqh); }
+  & .g2 { left: 66%; top: 33%; } & .g3 { left: 26%; top: 45%; } & .g1 { right: 26%; top: 45%; }
+  & .pot { right: 3%; bottom: 17%; width: min(15cqw, 12cqh); }
+  & .food { right: 2%; bottom: 2.5%; width: min(29cqw, 24cqh); }
+
+  /* seats: name and cards laid on the table in front of each friend */
+  & .seat { min-width: 0; }
+  & #seat2 { top: 35%; }
+  & #seat3 { left: 6px; top: 52%; }
+  & #seat1 { right: 6px; top: 52%; }
+  & .seat { display: flex; flex-direction: column; align-items: center; }
+  & .name { padding: 1px 7px; background: var(--board); border-radius: 3px; font: 700 .86rem/1.45 var(--sign); white-space: nowrap; }
+  & .name small { margin-left: 6px; font-size: .9em; color: #cfc6ae; }
+  & .seat .name small { display: block; margin: 0; line-height: 1.1; padding-bottom: 2px; }
+  & #seat2 .name small { display: inline; margin-left: 6px; }
+  & .name.active, & .you .name.active { background: var(--yellow); color: var(--board); text-decoration: none; }
+  & .name.active small { color: #4b3a08; }
+  & .you .name { display: inline-block; font-size: .95rem; }
+  & .you .name.wears::before, & .you .name.wears::after { content: ''; display: inline-block; width: 9px; height: 12px; margin: 0 6px; border-radius: 50%; background: linear-gradient(#c9b36a 35%, #8fb23e 35%); vertical-align: -2px; }
+  & .backs { order: -1; margin: 0 0 -7px; }
+  & .backs i { width: 19px; height: 28px; }
+  & .backs i, & .card.back {
+    background-color: #234f8c; border-color: #f7f3e4;
+    background-image: repeating-linear-gradient(0deg, transparent 0 4px, rgb(255 255 255 / .35) 4px 5px), repeating-linear-gradient(90deg, transparent 0 4px, rgb(255 255 255 / .35) 4px 5px);
+  }
+  & .said { font: 700 .95rem/1.4 var(--sign); border-radius: 3px; background: var(--paint); }
+  & #centre { top: 69%; }
+  & #centre .card { box-shadow: 0 3px 6px rgb(30 12 2 / .5); }
+  & #centre .p0 { rotate: 2deg; } & #centre .p1 { rotate: -5deg; } & #centre .p2 { rotate: -2deg; } & #centre .p3 { rotate: 6deg; }
+  & #centre .new { animation: slam .2s cubic-bezier(.3, 0, .7, 1); }
+  & #contract { left: 8px; bottom: 8px; line-height: 1.35; font-weight: 700; text-shadow: 0 1px 2px #2a1206, 0 0 4px #2a1206; white-space: nowrap; font-size: .8rem; flex-direction: column; align-items: flex-start; gap: 4px; }
+
+  & #contract .card { text-shadow: none; }
+
+  & #bubble {
+    position: absolute; z-index: 5; visibility: hidden; width: max-content; max-width: min(56cqw, 250px); padding: 6px 11px 4px;
+    background: #fffdf4; color: var(--board); border: 2px solid var(--board); border-radius: 14px; font-weight: 700; line-height: 1.35;
+  }
+  & #bubble.show { visibility: visible; animation: pop .16s ease-out; }
+  & #bubble::after { content: ''; position: absolute; width: 11px; height: 11px; background: inherit; border: solid var(--board); border-width: 0 2px 2px 0; rotate: 45deg; bottom: -7.5px; }
+  & #bubble.b3 { left: 6px; bottom: calc(47% + var(--fw) * 1.1); } & #bubble.b3::after { left: 34px; }
+  & #bubble.b1 { right: 6px; bottom: calc(47% + var(--fw) * 1.1); } & #bubble.b1::after { right: 34px; }
+  & #bubble.b2 { left: calc(50% + var(--fw) * .42); top: 9%; max-width: calc(48cqw - var(--fw) * .42); }
+  & #bubble.b2::after { left: -7.5px; bottom: 12px; rotate: 135deg; }
+
+  & #status { margin: 0; padding: 6px 12px 2px; min-height: 3.4em; text-wrap: balance; line-height: 1.4; display: grid; place-items: center; }
+  & #actions { padding: 0 6px; min-height: 50px; gap: 6px; }
+  & #actions button { padding: 8px 12px; }
+  & .stepper { gap: 0; }
+  & .stepper output { font-family: var(--sign); min-width: 1.8em; }
+  & .you { padding-bottom: 8px; }
+
+  & dialog { border: 5px solid var(--board); border-radius: 4px; background: #fbf7ea; }
+  & dialog h2, & dialog h3 { font-family: var(--sign); }
+  & dialog h2 { color: #a82a19; }
+  & dialog section h2 { margin-top: 24px; }
+}
+/* short phones: smaller cards and fewer things on the table */
+@container (max-height: 380px) {
+  html[lang=ml] {
+    & #centre .card { --cw: 46px; }
+    & #centre { --cw: 46px; top: 72%; }
+    & .glass, & .lamp { display: none; }
+    & #contract { font-size: .72rem; left: 5px; bottom: 4px; gap: 2px; line-height: 1.3; }
+    & #contract .card { --cw: 24px; }
+    & .slate { left: 1.5%; top: 6%; }
+    & .f3, & .f1 { bottom: 45%; }
+    & #seat1, & #seat3 { top: 50%; }
+    & #seat2 { top: 33%; }
+    & .name { font-size: .76rem; padding: 0 5px; }
+    & .backs i { width: 15px; height: 22px; }
+    & .pot { bottom: 20%; }
+  }
+}
+@keyframes slam { from { scale: 1.7; opacity: .2; } }
+@keyframes pop { from { scale: .8; opacity: 0; } }
+@keyframes talk { from { transform: scaleY(.35); } }
+@keyframes swing { from { rotate: -9deg; } to { rotate: 9deg; } }
+@media (max-height: 700px) { html[lang=ml] #table { min-height: 290px; } html[lang=ml] #hand { padding-top: 12px; } html[lang=ml] #status { min-height: 2.9em; font-size: .92rem; } html[lang=ml] .you { padding-bottom: 3px; } }

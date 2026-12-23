@@ -1,11 +1,17 @@
 import * as R from './engine.js';
 import * as AI from './ai.js';
+import * as shop from './shop.js';
+import { LANGS } from './lang.js';
 
-const NAMES = ['You', 'Right', 'Partner', 'Left'];
 const SYMBOL = { S: '♠', H: '♥', C: '♣', D: '♦' };
-const SUIT_NAME = { S: 'spades', H: 'hearts', C: 'clubs', D: 'diamonds' };
 const KEY = 'card28-v1';
 const $ = (id) => document.getElementById(id);
+
+// index.html sets the language before the first paint; ?lang=ml or ?lang=en in the address picks one
+let lang = document.documentElement.lang === 'ml' ? 'ml' : 'en';
+let T = LANGS[lang];
+const remember = (key, value) => { try { localStorage.setItem(key, value); } catch { /* private mode */ } };
+try { shop.sounds.on = localStorage.getItem('card28-sound') !== 'off'; } catch { /* private mode */ }
 
 let game = load() ?? freshMatch(6);
 let picked = null; // trump card being chosen
@@ -14,7 +20,7 @@ let timer = null;
 
 function freshMatch(target) {
   const dealer = Math.floor(Math.random() * 4);
-  return { target, score: [0, 0], dealer, hand: R.deal(dealer), scored: false };
+  return { target, score: [0, 0], dealer, hand: R.deal(dealer), scored: false, kunukku: [false, false] };
 }
 function load() {
   try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; }
@@ -35,7 +41,7 @@ function cardNode(card, tag = 'div') {
   const node = el(tag, { className: 'card' + (s === 'H' || s === 'D' ? ' red' : '') },
     el('span', { className: 'corner' }, R.rankOf(card), el('span', { textContent: SYMBOL[s] })),
     el('span', { className: 'pip', textContent: SYMBOL[s] }));
-  node.setAttribute('aria-label', `${R.rankOf(card)} of ${SUIT_NAME[s]}`);
+  node.setAttribute('aria-label', T.card(R.rankOf(card), s));
   return node;
 }
 
@@ -49,14 +55,25 @@ const matchWinner = () => (Math.max(...game.score) >= game.target ? game.score.i
 /** Apply a move, save, redraw. */
 function act(fn) {
   const s = game.hand;
+  const before = { phase: s.phase, turn: s.turn, exposed: s.exposed, trick: s.trick.length, kunukku: game.kunukku };
   fn(s);
   if (s.phase === 'done' && !game.scored) {
     game.score[s.result.team] += s.result.gamePoints;
     game.scored = true;
+    hangKunukku(s.result.team, !s.result.made);
   }
   picked = null;
   save();
   render();
+  if (lang === 'ml') shop.react(before, game);
+}
+
+/** Just for fun: miss your bid or lose the match and your side wears kunukku until it next wins a hand. */
+function hangKunukku(winners, missed) {
+  const worn = [...(game.kunukku ?? [false, false])];
+  worn[winners] = false;
+  if (missed || matchWinner() !== null) worn[1 - winners] = true;
+  game.kunukku = worn;
 }
 
 function nextHand(rotate) {
@@ -72,10 +89,13 @@ function nextHand(rotate) {
 function schedule() {
   clearTimeout(timer);
   const s = game.hand;
+  shop.waitForYou(false);
   if ($('menu').open) return;
-  if (s.phase === 'trickEnd') timer = setTimeout(() => act(R.collectTrick), 1500);
+  const ml = lang === 'ml'; // the friends need a moment to be heard
+  if (ml) shop.waitForYou(s.turn === 0 && ['bid1', 'bid2', 'play'].includes(s.phase));
+  if (s.phase === 'trickEnd') timer = setTimeout(() => act(R.collectTrick), ml ? 2000 : 1500);
   else if (s.turn !== 0 && ['bid1', 'bid2', 'trump', 'retrump', 'play'].includes(s.phase)) {
-    timer = setTimeout(() => act(botTurn), s.phase === 'play' ? 800 : 650);
+    timer = setTimeout(() => act(botTurn), s.phase === 'play' ? (ml ? 1000 : 800) : ml ? 1500 : 650);
   }
 }
 
@@ -92,44 +112,35 @@ function botTurn(s) {
   }
 }
 
-const called = (v) => (v === 'pass' ? 'Pass' : v === 'thani' ? 'Thani' : `Bid ${v}`);
-
 function statusText(s) {
-  const who = NAMES[s.turn];
+  const st = T.st;
   const mine = s.turn === 0;
   switch (s.phase) {
     case 'bid1':
     case 'bid2':
-      if (!mine) return `${who} is deciding on a bid.`;
-      if (s.phase === 'bid2') return 'All cards are out. Raise to 24 or more, call Thani, or pass.';
-      return R.mustBid(s) ? 'You open the bidding. The lowest bid is 14.' : 'Your call.';
+      if (!mine) return st.botBid(s.turn);
+      if (s.phase === 'bid2') return st.bid2;
+      return R.mustBid(s) ? st.open : st.yourCall;
     case 'trump':
     case 'retrump':
-      return mine ? 'You won the bid. Pick one card to place face down as trump.' : `${who} is choosing the trump.`;
+      return mine ? st.pickTrump : st.botTrump(s.turn);
     case 'play':
-      if (!mine) return s.mustTrump === s.turn ? `${who} showed the trump: ${SUIT_NAME[s.trumpSuit]}.` : `${who} to play.`;
-      if (R.forcedExpose(s)) return 'Show the trump to carry on.';
-      if (s.mustTrump === 0) return `Trump is ${SUIT_NAME[s.trumpSuit]}. Play a trump if you have one.`;
-      return s.trick.length ? 'Your turn.' : 'Your lead.';
-    case 'trickEnd': {
-      const w = s.trick[R.winningIndex(s)].seat;
-      const pts = s.trick.reduce((n, t) => n + R.pointsOf(t.card), 0);
-      return `${w === 0 ? 'You win' : NAMES[w] + ' wins'} the trick, ${pts} ${pts === 1 ? 'point' : 'points'}.`;
-    }
+      if (!mine) return s.mustTrump === s.turn ? st.botShowed(s.turn, s.trumpSuit) : st.botPlay(s.turn);
+      if (R.forcedExpose(s)) return st.mustShow;
+      if (s.mustTrump === 0) return st.mustTrump(s.trumpSuit);
+      return s.trick.length ? st.yourTurn : st.yourLead;
+    case 'trickEnd':
+      return st.trick(s.trick[R.winningIndex(s)].seat, s.trick.reduce((n, t) => n + R.pointsOf(t.card), 0));
     case 'redeal': {
       const { reason, seat } = s.redealReason;
-      if (reason === 'jacks') return `${NAMES[seat]} ${seat ? 'holds' : 'hold'} all four Jacks. Same dealer deals again.`;
-      if (reason === 'nopoints') return `${NAMES[seat]} had no point cards. Same dealer deals again.`;
-      return 'The bidding team held all eight trumps. Same dealer deals again.';
+      return reason === 'trumps' ? st.trumps : st[reason](seat);
     }
     case 'done': {
       const bidTeam = R.teamOf(s.bidder);
-      const what = s.thani ? 'Thani' : `the bid of ${s.bid}`;
-      const got = s.thani ? '' : ` with ${s.points[bidTeam]} points`;
-      const head = `${bidTeam ? 'Opponents' : 'Your team'} ${s.result.made ? 'made' : 'missed'} ${what}${got}.`;
-      const gain = `${s.result.team ? 'Opponents' : 'Your team'} +${s.result.gamePoints}.`;
+      const parts = [st.result(bidTeam, s.result.made, s.bid, s.thani, s.points[bidTeam]), st.gain(s.result.team, s.result.gamePoints)];
       const w = matchWinner();
-      return `${head} ${gain}${w === null ? '' : w ? ' Opponents win the match.' : ' Your team wins the match.'}`;
+      if (w !== null) parts.push(st.match(w));
+      return parts.join(' ');
     }
   }
 }
@@ -137,10 +148,10 @@ function statusText(s) {
 function renderActions(s) {
   const box = $('actions');
   box.replaceChildren();
-  if (s.phase === 'redeal') return box.append(button('Deal again', () => nextHand(false)));
+  if (s.phase === 'redeal') return box.append(button(T.btn.dealAgain, () => nextHand(false)));
   if (s.phase === 'done') {
-    if (matchWinner() === null) return box.append(button('Deal next hand', () => nextHand(true)));
-    return box.append(button('Start a new match', () => { game = freshMatch(game.target); save(); render(); }));
+    if (matchWinner() === null) return box.append(button(T.btn.nextHand, () => nextHand(true)));
+    return box.append(button(T.btn.newMatch, newMatch));
   }
   if (s.turn !== 0) return;
   if (s.phase === 'bid1' || s.phase === 'bid2') {
@@ -152,18 +163,18 @@ function renderActions(s) {
       const more = button('+', step(1), 'quiet');
       less.disabled = bidValue <= min;
       more.disabled = bidValue >= 28;
-      less.ariaLabel = 'Lower bid';
-      more.ariaLabel = 'Raise bid';
+      less.ariaLabel = T.ui.lower;
+      more.ariaLabel = T.ui.raise;
       box.append(el('div', { className: 'stepper' }, less, el('output', { textContent: bidValue }), more),
-        button(`Bid ${bidValue}`, () => act((h) => R.call(h, bidValue))));
+        button(T.btn.bid(bidValue), () => act((h) => R.call(h, bidValue))));
     }
-    if (!R.mustBid(s)) box.append(button('Pass', () => act((h) => R.call(h, 'pass')), 'quiet'));
-    if (s.phase === 'bid2') box.append(button('Call Thani', () => act((h) => R.call(h, 'thani')), 'quiet'));
-    if (R.canRedealNoPoints(s)) box.append(button('No points, redeal', () => act((h) => R.redeal(h, 'nopoints', 0)), 'quiet'));
+    if (!R.mustBid(s)) box.append(button(T.btn.pass, () => act((h) => R.call(h, 'pass')), 'quiet'));
+    if (s.phase === 'bid2') box.append(button(T.btn.thani, () => act((h) => R.call(h, 'thani')), 'quiet'));
+    if (R.canRedealNoPoints(s)) box.append(button(T.btn.noPoints, () => act((h) => R.redeal(h, 'nopoints', 0)), 'quiet'));
   } else if ((s.phase === 'trump' || s.phase === 'retrump') && picked) {
-    box.append(button(`Set ${R.rankOf(picked)}${SYMBOL[R.suitOf(picked)]} as trump`, () => act((h) => R.chooseTrump(h, picked))));
+    box.append(button(T.btn.setTrump(R.rankOf(picked) + SYMBOL[R.suitOf(picked)]), () => act((h) => R.chooseTrump(h, picked))));
   } else if (s.phase === 'play' && (R.canExpose(s) || R.forcedExpose(s))) {
-    box.append(button('Show the trump', () => act(R.expose)));
+    box.append(button(T.btn.show, () => act(R.expose)));
   }
 }
 
@@ -189,11 +200,13 @@ function renderSeats(s) {
   for (let p = 0; p < 4; p++) {
     const seat = $('seat' + p);
     const active = s.turn === p && !['done', 'redeal', 'trickEnd'].includes(s.phase);
-    const label = NAMES[p] + (s.dealer === p ? ' (dealer)' : '');
+    const label = s.dealer === p ? T.dealer(T.names[p]) : T.names[p];
     seat.replaceChildren(el('span', { className: 'name' + (active ? ' active' : ''), textContent: label }));
+    if (T.dealerMark && s.dealer === p) seat.firstChild.append(el('small', { textContent: T.dealerMark }));
+    if (lang === 'ml' && p === 0 && game.kunukku?.[0]) seat.firstChild.classList.add('wears');
     if (p) seat.append(el('div', { className: 'backs' }, ...s.hands[p].map(() => el('i'))));
     const bidding = ['bid1', 'bid2', 'trump', 'retrump'].includes(s.phase);
-    if (bidding && s.said[p] !== null) seat.append(el('span', { className: 'said', textContent: called(s.said[p]) }));
+    if (bidding && s.said[p] !== null) seat.append(el('span', { className: 'said', textContent: T.called(s.said[p]) }));
   }
 }
 
@@ -212,17 +225,16 @@ function renderContract(s) {
   const box = $('contract');
   box.replaceChildren();
   if (s.bidder === null) return;
-  const who = s.bidder === 0 ? 'Your' : `${NAMES[s.bidder]}'s`;
-  const lines = [`${who} ${s.thani ? 'Thani, no trump' : 'bid ' + s.bid}`];
+  const c = T.contract;
+  const lines = [c.bid(s.bidder, s.bid, s.thani)];
   if (s.trumpCard && !s.exposed) {
     // Only the bidder may look at the face-down card.
-    const card = s.bidder === 0 ? cardNode(s.trumpCard) : el('div', { className: 'card back' });
-    box.append(card);
-    lines.push(s.bidder === 0 ? 'Your hidden trump' : 'Trump is hidden');
+    box.append(s.bidder === 0 ? cardNode(s.trumpCard) : el('div', { className: 'card back' }));
+    lines.push(s.bidder === 0 ? c.mine : c.hidden);
   } else if (s.exposed) {
-    lines.push(`Trump: ${SYMBOL[s.trumpSuit]} ${SUIT_NAME[s.trumpSuit]}`);
+    lines.push(c.trump(SYMBOL[s.trumpSuit], s.trumpSuit));
   }
-  if (s.phase === 'play' || s.phase === 'trickEnd') lines.push(`Points: you ${s.points[0]}, them ${s.points[1]}`);
+  if (s.phase === 'play' || s.phase === 'trickEnd') lines.push(c.points(...s.points));
   box.append(el('div', {}, ...lines.map((t) => el('div', { textContent: t }))));
 }
 
@@ -230,7 +242,8 @@ function render() {
   const s = game.hand;
   $('score0').textContent = game.score[0];
   $('score1').textContent = game.score[1];
-  $('target').textContent = `First to ${game.target}`;
+  $('target').textContent = T.target(game.target);
+  if (lang === 'ml') shop.draw(game);
   renderSeats(s);
   renderCentre(s);
   renderContract(s);
@@ -240,14 +253,48 @@ function render() {
   schedule();
 }
 
+function newMatch() {
+  // whoever lost the last match keeps the kunukku on into the new one
+  const kunukku = matchWinner() === null ? [false, false] : game.kunukku;
+  game = { ...freshMatch(game.target), kunukku };
+  bidValue = 14;
+  picked = null;
+  save();
+  render();
+}
+
+function setLang(next) {
+  lang = next;
+  T = LANGS[lang];
+  document.documentElement.lang = lang;
+  document.title = T.title;
+  for (const node of document.querySelectorAll('[data-t]')) node.textContent = T.ui[node.dataset.t];
+  $('hand').setAttribute('aria-label', T.ui.hand);
+  $('langBtn').textContent = T.other;
+  $('langBtn').lang = lang === 'ml' ? 'en' : 'ml';
+  if (lang === 'ml') shop.mount($('table')); else shop.unmount();
+  render();
+}
+
+$('langBtn').onclick = () => {
+  const next = lang === 'ml' ? 'en' : 'ml';
+  remember('card28-lang', next);
+  if (location.search.includes('lang=')) history.replaceState(null, '', location.pathname); // the button beats the address
+  setLang(next);
+};
 $('menuBtn').onclick = () => {
   clearTimeout(timer);
+  shop.waitForYou(false);
   for (const r of document.getElementsByName('target')) r.checked = +r.value === game.target;
+  $('sound').checked = shop.sounds.on;
   $('menu').showModal();
 };
-$('menu').addEventListener('change', (e) => { game.target = +e.target.value; save(); });
+$('menu').addEventListener('change', (e) => {
+  if (e.target.name === 'target') { game.target = +e.target.value; save(); }
+  else if (e.target.id === 'sound') { shop.sounds.on = e.target.checked; remember('card28-sound', shop.sounds.on ? 'on' : 'off'); }
+});
 $('menu').addEventListener('close', render);
-$('newMatch').onclick = () => { game = freshMatch(game.target); save(); $('menu').close(); };
+$('newMatch').onclick = () => { newMatch(); $('menu').close(); };
 
-render();
+setLang(lang);
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});

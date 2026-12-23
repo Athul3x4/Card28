@@ -2,6 +2,15 @@
 
 The Kerala card game 28 as an installable web app. You and a computer partner play two computer opponents. Works offline after the first visit.
 
+## Two versions
+
+- **English**: the plain table.
+- **Malayalam**: a toddy shop table with three friends who talk while they play. Switch with the button at the top, or open the address with `?lang=ml`. The choice is remembered on that device.
+
+A side that misses its bid or loses the match wears kunukku until it next wins a hand. This is for fun and does not change the score.
+
+All wording, including what the friends say, is in `js/lang.js`. The drawings, talk and sounds are in `js/shop.js`, and the look is in `shop.css`. The fonts, Manjari and Baloo Chettan 2, are under the SIL Open Font License (see `fonts/`).
+
 ## Publish with GitHub Pages
 
 1. Put these files at the top level of the repository, on the `main` branch.

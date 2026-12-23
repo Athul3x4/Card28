@@ -4,20 +4,34 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>28 card game</title>
+<script>
+  // Language before first paint: address, then last choice, then the phone's own language.
+  (() => {
+    let l = new URLSearchParams(location.search).get('lang');
+    try { l ??= localStorage.getItem('card28-lang'); } catch {}
+    l ??= (navigator.language || '').startsWith('ml') ? 'ml' : 'en';
+    document.documentElement.lang = l === 'ml' ? 'ml' : 'en';
+  })();
+</script>
 <meta name="theme-color" content="#14264a">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="shop.css">
 </head>
 <body>
 <header>
+  <div class="sign ml-only"><b>കള്ള്</b><span>ഷാപ്പ്<br>നമ്പർ 28</span></div>
   <div class="score" aria-live="polite">
-    <span>Your team <b id="score0">0</b></span>
-    <span>Opponents <b id="score1">0</b></span>
+    <span><span data-t="us">Your team</span> <b id="score0">0</b></span>
+    <span><span data-t="them">Opponents</span> <b id="score1">0</b></span>
     <small id="target"></small>
   </div>
-  <button id="menuBtn" class="quiet">Rules and settings</button>
+  <div class="tools">
+    <button id="langBtn" class="quiet" lang="ml">മലയാളം</button>
+    <button id="menuBtn" class="quiet" data-t="menu">Rules and settings</button>
+  </div>
 </header>
 
 <main>
@@ -35,13 +49,15 @@
 </main>
 
 <dialog id="menu">
-  <h2>Settings</h2>
-  <p>Match is played to
-    <label><input type="radio" name="target" value="6"> 6 game points</label>
-    <label><input type="radio" name="target" value="7"> 7 (final)</label>
+  <h2 data-t="settings">Settings</h2>
+  <p><span data-t="playedTo">Match is played to</span>
+    <label><input type="radio" name="target" value="6"> <span data-t="six">6 game points</span></label>
+    <label><input type="radio" name="target" value="7"> <span data-t="seven">7 (final)</span></label>
   </p>
-  <button id="newMatch">Start a new match</button>
+  <p class="ml-only"><label><input type="checkbox" id="sound"> <span data-t="sound">Table sounds</span></label></p>
+  <button id="newMatch" data-t="newMatch">Start a new match</button>
 
+  <section class="en-only">
   <h2>Rules in this app</h2>
   <h3>Cards</h3>
   <p>32 cards. High to low: J, 9, A, 10, K, Q, 8, 7. J is worth 3 points, 9 is 2, A and 10 are 1. Total 28. Play goes anticlockwise.</p>
@@ -58,7 +74,28 @@
   <h3>Redeal</h3>
   <p>If the opening player holds no point cards (their choice), if anyone holds all four Jacks, or if the bidding team holds all eight trumps.</p>
   <p>GOD/COD and Maru challenges are not in this version yet.</p>
-  <form method="dialog"><button>Back to the table</button></form>
+  </section>
+
+  <section class="ml-only">
+  <h2>കളിയുടെ നിയമം</h2>
+  <h3>ചീട്ടുകൾ</h3>
+  <p>32 ചീട്ട്. വലുതിൽ നിന്ന് ചെറുതിലേക്ക്: ഗുലാൻ (J), 9, ഏയ്സ് (A), 10, രാജ (K), റാണി (Q), 8, 7. ഗുലാന് 3 പോയിന്റ്, ഒമ്പതിന് 2, ഏയ്സിനും പത്തിനും 1 വീതം. ആകെ 28. കളി വലത്തോട്ടാണ് നീങ്ങുന്നത്.</p>
+  <h3>വിളി</h3>
+  <p>ആദ്യം നാല് ചീട്ട് വീതം. ഓരോരുത്തർക്കും ഒരു വിളി. കശക്കിയ ആളുടെ വലതുവശത്തുള്ളയാൾ കുറഞ്ഞത് 14 വിളിക്കണം. സ്വന്തം കൂട്ടാളിയുടെ വിളിക്കു മുകളിൽ വിളിക്കാൻ കുറഞ്ഞത് 20 വേണം. വിളി കിട്ടിയ ആൾ ഒരു ചീട്ട് തുറുപ്പായി കമിഴ്ത്തി വെക്കും.</p>
+  <p>പിന്നെ നാല് ചീട്ട് കൂടി. ഒരു വട്ടം കൂടി വിളിക്കാം: 24 മുതൽ മുകളിലേക്ക്, അല്ലെങ്കിൽ തനി.</p>
+  <h3>തനി</h3>
+  <p>തുറുപ്പില്ല. വിളിച്ചയാൾ ആദ്യം ഇറക്കും. എട്ട് പിടിയും ഒറ്റയ്ക്ക് പിടിക്കണം. കൂട്ടാളി പിടിച്ചാലും തനി പൊട്ടും.</p>
+  <h3>കളി</h3>
+  <p>ഇറക്കിയ ചിഹ്നം കൈയിലുണ്ടെങ്കിൽ അതുതന്നെ ഇടണം. ഇല്ലെങ്കിൽ ഏതു ചീട്ടും ഇടാം, അല്ലെങ്കിൽ തുറുപ്പ് കാണിക്കാൻ പറയാം. തുറുപ്പ് കാണിച്ചാൽ, കൈയിലുണ്ടെങ്കിൽ തുറുപ്പ് തന്നെ ഇടണം. തുറുപ്പ് മലർത്തിയ ശേഷമേ അതുകൊണ്ട് വെട്ടാൻ പറ്റൂ.</p>
+  <p>തുറുപ്പ് മലർത്തുന്നതിനു മുമ്പ്, വേറെ ചീട്ടുള്ളപ്പോൾ വിളിച്ചയാൾക്ക് തുറുപ്പ് ചിഹ്നം ആദ്യം ഇറക്കാൻ പറ്റില്ല. തുറുപ്പ് കാണിക്കാതെ വെട്ടാനും പറ്റില്ല.</p>
+  <h3>പോയിന്റ്</h3>
+  <p>14 മുതൽ 19 വരെയുള്ള വിളി: ജയിച്ചാൽ 1, പൊട്ടിയാൽ മറ്റവർക്ക് 2. 20 മുതൽ 28 വരെ: ജയിച്ചാൽ 2, പൊട്ടിയാൽ മറ്റവർക്ക് 3. തനി: ജയിച്ചാൽ 3, പൊട്ടിയാൽ മറ്റവർക്ക് 4.</p>
+  <h3>കുണുക്ക്</h3>
+  <p>വിളി പൊട്ടിയാലോ കളി തോറ്റാലോ ആ ടീമിലെ രണ്ടുപേരും മച്ചിങ്ങ കൊണ്ടുള്ള കുണുക്കിടണം. ഇനി ഒരു കൈ ജയിക്കുമ്പോൾ അഴിക്കാം. ഇത് രസത്തിനു മാത്രം, പോയിന്റിനെ ബാധിക്കില്ല.</p>
+  <h3>വീണ്ടും കശക്കൽ</h3>
+  <p>കൈവിളിക്കാരന്റെ കൈയിൽ പോയിന്റുള്ള ചീട്ടില്ലെങ്കിൽ (വേണമെങ്കിൽ മാത്രം), നാല് ഗുലാനും ഒരാളുടെ കൈയിൽ വന്നാൽ, അല്ലെങ്കിൽ എട്ട് തുറുപ്പും വിളിച്ച ടീമിന്റെ കൈയിലാണെങ്കിൽ.</p>
+  </section>
+  <form method="dialog"><button data-t="back">Back to the table</button></form>
 </dialog>
 
 <script type="module" src="js/app.js"></script>
