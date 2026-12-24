@@ -9,6 +9,8 @@ The Kerala card game 28 as an installable web app. You and a computer partner pl
 
 A side that misses its bid or loses the match wears kunukku until it next wins a hand. This is for fun and does not change the score.
 
+The friends also speak their lines aloud in Malayalam. Turn this off under **നിയമം** with *കൂട്ടുകാരുടെ സംസാരം*. The recordings are in `voice/friends.bin`, computer-made with the Piper voice `ml_IN-arjun-medium` (trained on the Indic TTS Malayalam Speech Corpus, IIT Madras). After changing what a friend says, run `tools/make-voice.py` again; until then a new line shows as text only.
+
 All wording, including what the friends say, is in `js/lang.js`. The drawings, talk and sounds are in `js/shop.js`, and the look is in `shop.css`. The font, Anek Malayalam, is under the SIL Open Font License (see `fonts/`).
 
 ## Publish with GitHub Pages

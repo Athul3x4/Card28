@@ -12,7 +12,7 @@ const en = {
     us: 'Your team', them: 'Opponents', menu: 'Rules and settings', settings: 'Settings',
     playedTo: 'Match is played to', six: '6 game points', seven: '7 (final)',
     newMatch: 'Start a new match', back: 'Back to the table', hand: 'Your cards',
-    sound: 'Table sounds', lower: 'Lower bid', raise: 'Raise bid',
+    sound: 'Table sounds', voice: 'Friends\u2019 voices', lower: 'Lower bid', raise: 'Raise bid',
   },
   target: (n) => `First to ${n}`,
   dealer: (name) => `${name} (dealer)`,
@@ -65,7 +65,7 @@ const ml = {
     us: 'നമ്മൾ', them: 'അവർ', menu: 'നിയമം', settings: 'ക്രമീകരണം',
     playedTo: 'കളി എത്ര വരെ', six: '6 പോയിന്റ്', seven: '7 പോയിന്റ് (ഫൈനൽ)',
     newMatch: 'പുതിയ കളി തുടങ്ങുക', back: 'മേശയിലേക്ക് മടങ്ങുക', hand: 'നിങ്ങളുടെ ചീട്ടുകൾ',
-    sound: 'മേശയിലെ ശബ്ദങ്ങൾ', lower: 'വിളി കുറയ്ക്കുക', raise: 'വിളി കൂട്ടുക',
+    sound: 'മേശയിലെ ശബ്ദങ്ങൾ', voice: 'കൂട്ടുകാരുടെ സംസാരം', lower: 'വിളി കുറയ്ക്കുക', raise: 'വിളി കൂട്ടുക',
   },
   target: (n) => `${n} വരെ`,
   dealer: (name) => name, // the shop table shows a small deck beside the dealer instead
@@ -166,5 +166,21 @@ export function line(event, seat, bid) {
   let i = Math.floor(Math.random() * options.length);
   if (i === lastLine[key]) i = (i + 1) % options.length;
   lastLine[key] = i;
-  return options[i].replace('{n}', NUMBERS[bid]);
+  const text = options[i].replace('{n}', NUMBERS[bid]);
+  return { text, clips: clipsOf(options[i], bid) };
+}
+
+// The recorded voice (voice/friends.bin, made by tools/make-voice.py) says a bid as two clips: the number, then the rest.
+function clipsOf(option, bid) {
+  if (!option.startsWith('{n}')) return [option];
+  const rest = option.replace(/^\{n\}[.!\s]*/, '');
+  return rest ? [NUMBERS[bid], rest] : [NUMBERS[bid]];
+}
+/** Every [seat, text] that needs a recording. */
+export function allClips() {
+  const all = new Map();
+  for (const seats of Object.values(TALK)) for (const [seat, options] of Object.entries(seats)) for (const o of options) {
+    for (const bid of o.startsWith('{n}') ? Object.keys(NUMBERS) : [0]) for (const c of clipsOf(o, bid)) all.set(seat + c, [+seat, c]);
+  }
+  return [...all.values()];
 }

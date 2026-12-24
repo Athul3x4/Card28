@@ -11,7 +11,10 @@ const $ = (id) => document.getElementById(id);
 let lang = document.documentElement.lang === 'ml' ? 'ml' : 'en';
 let T = LANGS[lang];
 const remember = (key, value) => { try { localStorage.setItem(key, value); } catch { /* private mode */ } };
-try { shop.sounds.on = localStorage.getItem('card28-sound') !== 'off'; } catch { /* private mode */ }
+try {
+  shop.sounds.on = localStorage.getItem('card28-sound') !== 'off';
+  shop.sounds.voice = localStorage.getItem('card28-voice') !== 'off';
+} catch { /* private mode */ }
 
 let game = load() ?? freshMatch(6);
 let picked = null; // trump card being chosen
@@ -93,10 +96,17 @@ function schedule() {
   if ($('menu').open) return;
   const ml = lang === 'ml'; // the friends need a moment to be heard
   if (ml) shop.waitForYou(s.turn === 0 && ['bid1', 'bid2', 'play'].includes(s.phase));
-  if (s.phase === 'trickEnd') timer = setTimeout(() => act(R.collectTrick), ml ? 2000 : 1500);
+  if (s.phase === 'trickEnd') later(R.collectTrick, ml ? 2000 : 1500);
   else if (s.turn !== 0 && ['bid1', 'bid2', 'trump', 'retrump', 'play'].includes(s.phase)) {
-    timer = setTimeout(() => act(botTurn), s.phase === 'play' ? (ml ? 1000 : 800) : ml ? 1500 : 650);
+    later(botTurn, s.phase === 'play' ? (ml ? 1000 : 800) : ml ? 1500 : 650);
   }
+}
+/** Make a move after a pause, but let whoever is speaking finish first. */
+function later(move, ms) {
+  timer = setTimeout(() => {
+    const left = shop.talkLeft();
+    if (left > 0) later(move, left); else act(move);
+  }, ms);
 }
 
 function botTurn(s) {
@@ -287,11 +297,13 @@ $('menuBtn').onclick = () => {
   shop.waitForYou(false);
   for (const r of document.getElementsByName('target')) r.checked = +r.value === game.target;
   $('sound').checked = shop.sounds.on;
+  $('voice').checked = shop.sounds.voice;
   $('menu').showModal();
 };
 $('menu').addEventListener('change', (e) => {
   if (e.target.name === 'target') { game.target = +e.target.value; save(); }
   else if (e.target.id === 'sound') { shop.sounds.on = e.target.checked; remember('card28-sound', shop.sounds.on ? 'on' : 'off'); }
+  else if (e.target.id === 'voice') { shop.setVoice(e.target.checked); remember('card28-voice', e.target.checked ? 'on' : 'off'); }
 });
 $('menu').addEventListener('close', render);
 $('newMatch').onclick = () => { newMatch(); $('menu').close(); };

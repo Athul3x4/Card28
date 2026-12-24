@@ -128,6 +128,7 @@ bubble.setAttribute('aria-hidden', 'true');
 export function mount(tableEl) {
   tableEl.prepend(scene);
   tableEl.append(bubble);
+  loadVoice();
 }
 export function unmount() {
   hush();
@@ -169,19 +170,22 @@ let talkTimer = null, delayTimer = null, nagTimer = null;
 
 function hush() {
   clearTimeout(talkTimer); clearTimeout(delayTimer); clearTimeout(nagTimer);
+  stopVoice();
   bubble.className = '';
   scene.querySelectorAll('.talking').forEach((f) => f.classList.remove('talking'));
 }
 
 function say(event, seat, bid) {
-  const text = seat && line(event, seat, bid);
-  if (!text) return;
+  const said = seat && line(event, seat, bid);
+  if (!said) return;
+  const { text, clips } = said;
   hush();
   bubble.textContent = text;
   void bubble.offsetWidth; // restart the pop
   bubble.className = 'show b' + seat;
   scene.querySelector('.f' + seat).classList.add('talking');
-  talkTimer = setTimeout(hush, 1700 + text.length * 35);
+  const spoken = speak(seat, clips);
+  talkTimer = setTimeout(hush, Math.max(1700 + text.length * 35, spoken + 500));
 }
 
 const chance = (x) => Math.random() < x;
@@ -219,7 +223,11 @@ export function react(before, game) {
     sound('slap', R.rankOf(last.card) === 'J' || cut ? 1 : 0.55);
     if (cut) say('cut', seat);
     else if (R.rankOf(last.card) === 'J' && chance(0.6)) say('jack', seat);
-    if (s.phase === 'trickEnd') delayTimer = setTimeout(() => afterTrick(s), cut ? 700 : 350);
+    if (s.phase === 'trickEnd') {
+      const wait = Math.max(cut ? 700 : 350, talkLeft());
+      if (talkLeft()) talkUntil += 100; // the table waits for the answer too
+      delayTimer = setTimeout(() => afterTrick(s), wait);
+    }
   }
 }
 
@@ -243,10 +251,11 @@ export function waitForYou(yes) {
 /* ---------- sound, made on the spot so there is nothing to download ---------- */
 
 let audio = null;
-export const sounds = { on: true };
-document.addEventListener('pointerdown', () => {
-  if (!sounds.on || document.documentElement.lang !== 'ml') return;
-  try { audio ??= new AudioContext(); if (audio.state === 'suspended') audio.resume(); } catch { /* no audio here */ }
+export const sounds = { on: true, voice: true };
+// phones only allow sound from inside a tap, and count the tap when the finger lifts
+for (const tap of ['pointerdown', 'pointerup', 'click']) document.addEventListener(tap, () => {
+  if (!(sounds.on || sounds.voice) || document.documentElement.lang !== 'ml') return;
+  try { audio ??= new AudioContext(); if (audio.state !== 'running') audio.resume().catch(() => {}); } catch { /* no audio here */ }
 });
 
 function thud(at, freq, length, level) {
@@ -284,3 +293,56 @@ function ring(at, freq, length, level) { // a clear ring, no drop in pitch
   o.connect(g).connect(audio.destination);
   o.start(at); o.stop(at + length);
 }
+
+/* ---------- the friends' recorded voices ---------- */
+
+let pack = null, loading = false; // { index, bytes }: one file with every clip, see tools/make-voice.py
+let talkUntil = 0, turn = 0, speaking = [];
+
+async function loadVoice() {
+  if (pack || loading || !sounds.voice) return;
+  loading = true;
+  try {
+    const res = await fetch('voice/friends.bin');
+    if (!res.ok) throw new Error(res.status);
+    const bytes = await res.arrayBuffer();
+    const start = 4 + new DataView(bytes).getUint32(0, true);
+    pack = { index: JSON.parse(new TextDecoder().decode(bytes.slice(4, start))), bytes: bytes.slice(start) };
+  } catch { /* no voice this time: the bubbles still show */ }
+  loading = false;
+}
+
+/** Says the clips one after another. Returns how long that takes in ms, or 0 if it stays silent. */
+function speak(seat, clips) {
+  if (!sounds.voice || !pack || audio?.state !== 'running' || document.hidden) return 0;
+  const found = clips.map((c) => pack.index[`${seat}|${c}`]);
+  if (found.includes(undefined)) return 0; // a new line nobody has recorded yet
+  const mine = turn;
+  Promise.all(found.map(([at, size]) => audio.decodeAudioData(pack.bytes.slice(at, at + size)))).then((buffers) => {
+    if (mine !== turn) return; // someone else spoke meanwhile
+    let t = audio.currentTime;
+    for (const buffer of buffers) {
+      const src = audio.createBufferSource();
+      src.buffer = buffer;
+      src.connect(audio.destination);
+      src.start(t);
+      t += buffer.duration;
+      speaking.push(src);
+    }
+  }).catch(() => {});
+  const ms = found.reduce((n, [, , seconds]) => n + seconds * 1000 + 60, 150);
+  talkUntil = performance.now() + ms;
+  return ms;
+}
+function stopVoice() {
+  turn++;
+  talkUntil = 0;
+  for (const src of speaking) src.stop();
+  speaking = [];
+}
+export const talkLeft = () => Math.max(0, talkUntil - performance.now());
+export function setVoice(on) {
+  sounds.voice = on;
+  if (on) loadVoice(); else stopVoice();
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden) stopVoice(); });
